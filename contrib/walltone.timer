@@ -1,5 +1,5 @@
 [Unit]
-Description=Periodic wallpaper + Kitty palette
+Description=Slideshow: new wallpaper, then Kitty from that file
 
 [Timer]
 OnBootSec=30s

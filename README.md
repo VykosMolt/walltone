@@ -1,21 +1,36 @@
 # walltone
 
-Pick a wallpaper and restyle [Kitty](https://sw.kovidgoyal.net/kitty/) from the same image.
+I spent way too much time on this, so even though I no longer use Plasma: here it is.
 
-It grew out of a pair of personal scripts that used to talk to Plasma over `qdbus`.
-Those hooks are gone. This version is compositor-agnostic and works on Hyprland
-(DankMaterialShell, swww, or hyprpaper).
+A slideshow picks a wallpaper. Kitty's colours come from **that same file**, not from "whatever happens to be on disk" and not from a theme you clicked in a settings panel. One image, two jobs.
 
-## What it does
+## Why this exists
 
-1. Chooses a random image from a directory (default `~/Pictures/Slideshow`).
-2. Optionally sets it as the wallpaper.
-3. Runs [matugen](https://github.com/InioX/matugen) and writes a Kitty theme.
-4. Reloads existing Kitty windows.
+There was no other way.
 
-A static fallback palette is included if you do not want the wallpaper colours.
+Plasma (and later Hyprland / DMS) will happily rotate a folder of pictures. Kitty will happily load a colour scheme. Nobody wires the two together. Matugen can extract a palette from an image, but nothing in the desktop calls it when the wallpaper actually changes. If you want the terminal to match the slide that just came up, you write a script. That is the whole product.
+
+The first version talked to Plasma over `qdbus` and had names like `plasma-noctalia-next`. Plasma is gone from this machine. The idea is not. This is the same pipeline with the KDE duct tape pulled out.
+
+## The deal
+
+```
+folder of pictures
+        │
+        ▼
+  walltone next          ← the slideshow
+        │
+        ├─ set that image as the wallpaper
+        └─ matugen that exact file → Kitty theme → reload windows
+```
+
+If the palette and the wallpaper ever disagree, the script is wrong. They are not two features. They are one step.
+
+`walltone static` is the coward's hatch: a fixed dark palette when you do not want the room redecorated every ten minutes.
 
 ## Install
+
+Needs [matugen](https://github.com/InioX/matugen) on `PATH`. A wallpaper backend is optional (`dms`, `swww`, or `hyprpaper`). Without one it still writes the Kitty theme.
 
 ```bash
 git clone https://github.com/VykosMolt/walltone.git
@@ -24,7 +39,7 @@ install -Dm755 walltone ~/.local/bin/walltone
 install -Dm644 share/palettes/breeze-dark.conf ~/.config/kitty/palettes/breeze-dark.conf
 ```
 
-Point Kitty at the generated theme:
+Kitty has to include the generated file:
 
 ```text
 # ~/.config/kitty/kitty.conf
@@ -32,19 +47,15 @@ allow_remote_control yes
 include dynamic-theme.conf
 ```
 
-Needs `matugen` on `PATH`. Wallpaper backends are optional.
-
 ## Usage
 
 ```bash
-walltone next                  # random image + palette
-walltone apply ~/Pictures/x.png
-walltone static                # fallback palette
-walltone toggle                # flip dynamic / static
+walltone next                     # new slide + palette from that slide
+walltone apply ~/Pictures/x.png   # this file, both jobs
+walltone static                   # stop matching the wallpaper
+walltone toggle                   # dynamic ↔ static
 walltone status
 ```
-
-Environment:
 
 | Variable | Default |
 |---|---|
@@ -54,10 +65,14 @@ Environment:
 | `WALLTONE_STATIC` | `share/palettes/breeze-dark.conf` next to the script |
 
 ```bash
-WALLTONE_BACKEND=none walltone next   # palette only
+WALLTONE_BACKEND=none walltone next   # palette only, if something else owns the wallpaper
 ```
 
+`none` is for people who already have a slideshow and only needed the missing half. If you use that, pass the wallpaper that slideshow just set (`walltone apply "$file"`) or the colours will not match.
+
 ## Timer
+
+This is the slideshow. Same command, on a clock.
 
 ```bash
 install -Dm644 contrib/walltone.service ~/.config/systemd/user/walltone.service
@@ -66,8 +81,8 @@ systemctl --user daemon-reload
 systemctl --user enable --now walltone.timer
 ```
 
-Default interval is 10 minutes.
+Default: first run 30s after login, then every 10 minutes. Each tick picks a new image and restyles Kitty from it.
 
 ## License
 
-MIT.
+MIT. Take it. I already paid in evenings.

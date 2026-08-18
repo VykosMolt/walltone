@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
-"""Rotate a wallpaper and restyle Kitty from the same image.
+"""Slideshow + Kitty palette from the same image.
+
+`next` picks a slide, sets that file as the wallpaper, then restyles
+Kitty from that exact file. The palette is not a separate theme. It is
+whatever the slideshow just put on the desktop.
 
 Wallpaper backends (first available wins, or WALLTONE_BACKEND):
   dms         DankMaterialShell: dms ipc call wallpaper set
   swww        swww img
   hyprpaper   hyprctl hyprpaper
-  none        palette only
+  none        palette only — pass the file the other slideshow just set
 
 Depends: matugen, kitty. Optional: dms / swww / hyprpaper.
 """
@@ -250,11 +254,14 @@ def cmd_status(args: argparse.Namespace) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="walltone", description=__doc__.split("\n\n")[0])
+    p = argparse.ArgumentParser(
+        prog="walltone",
+        description="Slideshow pick, then Kitty colours from that same file.",
+    )
     p.add_argument("-d", "--directory", default=str(DEFAULT_DIR), help="wallpaper directory")
     p.add_argument("-b", "--backend", choices=["dms", "swww", "hyprpaper", "none"])
     sub = p.add_subparsers(dest="cmd", required=True)
-    n = sub.add_parser("next", help="pick a random wallpaper and restyle kitty")
+    n = sub.add_parser("next", help="new slide; Kitty matches that slide")
     n.add_argument("image", nargs="?", help="use this file instead of a random pick")
     n.set_defaults(func=cmd_next)
     a = sub.add_parser("apply", help="set this wallpaper and restyle kitty")
