@@ -1,0 +1,7 @@
+[Unit]
+Description=Pick a wallpaper and restyle Kitty
+After=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/walltone next
